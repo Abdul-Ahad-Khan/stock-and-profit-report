@@ -1,0 +1,13 @@
+sku	asin	product-name	afn-fulfillable-quantity	afn-inbound-shipped-quantity	afn-inbound-receiving-quantity
+SAMPLE-MUG-01	SAMPLE0001	Stoneware mug, 350 ml	150	30	20
+SAMPLE-BOTTLE-01	SAMPLE0002	Steel water bottle, 750 ml	38	0	0
+SAMPLE-CANDLE-01	SAMPLE0003	Soy candle, cedar	730	0	0
+SAMPLE-FRAME-01	SAMPLE0004	Oak photo frame, A4	85	0	0
+SAMPLE-LAMP-01	SAMPLE0005	Clip-on reading lamp	120	0	0
+SAMPLE-UMBRELLA-01	SAMPLE0006	Folding umbrella	260	0	0
+SAMPLE-APRON-01	SAMPLE0007	Cotton apron, grey	170	0	0
+SAMPLE-TOWEL-01	SAMPLE0008	Kitchen towels, set of 4	180	0	0
+SAMPLE-BOARD-01	SAMPLE0009	Bamboo cutting board	240	60	0
+SAMPLE-JAR-01	SAMPLE0010	Glass storage jars, set of 3	200	60	0
+SAMPLE-NOTEBOOK-01	SAMPLE0011	Dotted notebook, A5	230	0	0
+SAMPLE-BASKET-01	SAMPLE0012	Woven storage basket	150	0	0
