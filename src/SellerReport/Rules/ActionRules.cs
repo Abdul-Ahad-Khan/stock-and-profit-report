@@ -39,7 +39,7 @@ public static class ActionRules
             return row with
             {
                 Status = ActionStatus.TooNew,
-                Why = $"On sale for {Count(daysOnSale.Value, "day")}. Sales need {settings.MinimumDaysOnSale} days before they can be trusted."
+                Why = $"On sale for {Count(daysOnSale.Value, "day")}. Needs {settings.MinimumDaysOnSale} to judge."
             };
 
         if (daysOnSale is null || sales.Units == 0)
@@ -67,7 +67,7 @@ public static class ActionRules
             return row with
             {
                 Status = ActionStatus.TooMuchStock,
-                Why = $"More than {settings.TooMuchStockDays} days of stock. Hold off on new orders."
+                Why = $"More than {settings.TooMuchStockDays} days of stock. Hold off ordering."
             };
 
         var orderBy = ReorderRules.OrderByDate(

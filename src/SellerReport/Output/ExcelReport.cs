@@ -10,6 +10,8 @@ public static class ExcelReport
     private const string MoneyFormat = "#,##0.00";
 
     private static readonly XLColor HeaderFill = XLColor.FromHtml("#1F3A4D");
+    private static readonly XLColor RowLine = XLColor.FromHtml("#E1E5E8");
+    private static readonly XLColor WeekLine = XLColor.FromHtml("#7D8C97");
     private static readonly XLColor OrderNowFill = XLColor.FromHtml("#F8D7DA");
     private static readonly XLColor OrderNowText = XLColor.FromHtml("#9C1C28");
 
@@ -30,9 +32,9 @@ public static class ExcelReport
     private static void ActionList(IXLWorksheet sheet, List<ActionRow> actions)
     {
         Header(sheet,
-            ("Status", 15), ("Product code", 22), ("Product", 28), ("Order by", 18), ("Quantity to order", 11),
-            ("Why", 40), ("Ready to sell", 9), ("On its way", 9), ("Sales per day", 9), ("Reorder level", 9),
-            ("Last day with stock, nothing arriving", 18), ("Last day with stock, once arrivals land", 18));
+            ("Status", 15), ("Product code", 22), ("Product", 28), ("Order by", 18), ("Quantity to order", 12),
+            ("Why", 48), ("Ready to sell", 11), ("On its way", 11), ("Sales per day", 11), ("Reorder level", 11),
+            ("Last day with stock, nothing arriving", 20), ("Last day with stock, once arrivals land", 20));
 
         var row = 2;
         foreach (var action in actions)
@@ -59,18 +61,21 @@ public static class ExcelReport
             row++;
         }
 
-        sheet.Range(2, 5, row, 5).Style.NumberFormat.Format = "#,##0";
-        sheet.Range(2, 7, row, 8).Style.NumberFormat.Format = "#,##0";
-        sheet.Range(2, 9, row, 10).Style.NumberFormat.Format = "#,##0.0";
-        Finish(sheet, row - 1, 12, freezeColumns: 3);
+        var lastRow = row - 1;
+        sheet.Range(2, 5, lastRow, 5).Style.NumberFormat.Format = "#,##0";
+        sheet.Range(2, 7, lastRow, 8).Style.NumberFormat.Format = "#,##0";
+        sheet.Range(2, 9, lastRow, 10).Style.NumberFormat.Format = "#,##0.0";
+        Finish(sheet, lastRow, 12, freezeColumns: 3);
+        NumberColumns(sheet, lastRow, 5, 7, 8, 9, 10);
+        sheet.Range(1, 11, lastRow, 12).Style.Alignment.Indent = 1;
     }
 
     private static void WeeklyProfit(IXLWorksheet sheet, List<ProfitRow> profits)
     {
         Header(sheet,
-            ("Week from", 18), ("Week to", 18), ("Product code", 22), ("Product", 28), ("Units", 8), ("Sales ($)", 11),
-            ("Discounts ($)", 11), ("Fees ($)", 11), ("Product cost ($)", 11), ("Profit ($)", 11),
-            ("Profit, % of sales", 11), ("Note", 36));
+            ("Week from", 18), ("Week to", 18), ("Product code", 22), ("Product", 28), ("Units", 9), ("Sales ($)", 13),
+            ("Discounts ($)", 13), ("Fees ($)", 13), ("Product cost ($)", 13), ("Profit ($)", 13),
+            ("Profit, % of sales", 12), ("Note", 36));
 
         var row = 2;
         foreach (var profit in profits)
@@ -90,11 +95,18 @@ public static class ExcelReport
             row++;
         }
 
-        sheet.Range(2, 5, row, 5).Style.NumberFormat.Format = "#,##0";
-        sheet.Range(2, 6, row, 10).Style.NumberFormat.Format = MoneyFormat;
-        sheet.Range(2, 11, row, 11).Style.NumberFormat.Format = "0.0%";
-        sheet.Range(2, 10, row, 10).Style.Font.Bold = true;
-        Finish(sheet, row - 1, 12, freezeColumns: 0);
+        var lastRow = row - 1;
+        sheet.Range(2, 5, lastRow, 5).Style.NumberFormat.Format = "#,##0";
+        sheet.Range(2, 6, lastRow, 10).Style.NumberFormat.Format = MoneyFormat;
+        sheet.Range(2, 11, lastRow, 11).Style.NumberFormat.Format = "0.0%";
+        sheet.Range(2, 10, lastRow, 10).Style.Font.Bold = true;
+        Finish(sheet, lastRow, 12, freezeColumns: 0);
+        NumberColumns(sheet, lastRow, 5, 6, 7, 8, 9, 10, 11);
+
+        // A darker line between one week and the next.
+        for (var next = 3; next <= lastRow; next++)
+            if (!sheet.Cell(next, 1).Value.Equals(sheet.Cell(next - 1, 1).Value))
+                Line(sheet.Range(next, 1, next, 12), WeekLine);
     }
 
     private static void HowItWorks(IXLWorksheet sheet, Settings settings)
@@ -110,6 +122,7 @@ public static class ExcelReport
             ("", ""),
             ("Sales per day", $"Units sold in the last {s.SalesDays} days ÷ {s.SalesDays}. A product on sale for {s.MinimumDaysOnSale} to {s.SalesDays - 1} days is divided by those days instead."),
             ("Watch out for", "Days without stock make sales per day too low, because nothing could be sold. Check a product that ran out recently before you order."),
+            ("", "The quantity can be too high for a product that will run out before the new order arrives, because it counts sales that can't happen."),
             ("Total stock", "Ready to sell + on its way (shipped and being received)."),
             ("Last day with stock", "Report date + stock ÷ sales per day, rounded down to full days. One column counts only what is ready to sell, the other adds what is on its way."),
             ("Reorder level", $"Sales per day × (supplier days + {s.SafetyDays} safety days). Order when total stock falls to this level."),
@@ -144,11 +157,11 @@ public static class ExcelReport
             sheet.Cell(row, 2).Style.Alignment.WrapText = true;
 
             // Row heights are set here because not every program works them out for wrapped text.
-            if (how.Length > 115)
-                sheet.Row(row).Height = 31;
+            if (how.Length > 128)
+                sheet.Row(row).Height = 32;
             row++;
         }
-        sheet.Range(2, 1, row, 2).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
+        sheet.Range(2, 1, row - 1, 2).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
         sheet.SheetView.FreezeRows(1);
         PrintSetup(sheet);
     }
@@ -173,10 +186,32 @@ public static class ExcelReport
         sheet.Row(1).Height = 48;
         sheet.SheetView.Freeze(1, freezeColumns);
         sheet.Range(1, 1, lastRow, lastColumn).SetAutoFilter();
-        var body = sheet.Range(2, 1, lastRow, lastColumn);
-        body.Style.Border.InsideBorder = XLBorderStyleValues.Hair;
-        body.Style.Border.BottomBorder = XLBorderStyleValues.Hair;
+        for (var row = 2; row <= lastRow; row++)
+        {
+            sheet.Row(row).Height = 19;
+            var cells = sheet.Range(row, 1, row, lastColumn);
+            cells.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            if (row > 2)
+                Line(cells, RowLine);
+        }
         PrintSetup(sheet);
+    }
+
+    private static void Line(IXLRange cells, XLColor color)
+    {
+        cells.Style.Border.TopBorder = XLBorderStyleValues.Thin;
+        cells.Style.Border.TopBorderColor = color;
+    }
+
+    /// <summary>Numbers sit on the right, headings included, with a little room before the next column.</summary>
+    private static void NumberColumns(IXLWorksheet sheet, int lastRow, params int[] columns)
+    {
+        foreach (var column in columns)
+        {
+            var cells = sheet.Range(1, column, lastRow, column);
+            cells.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+            cells.Style.Alignment.Indent = 1;
+        }
     }
 
     private static void PrintSetup(IXLWorksheet sheet)
