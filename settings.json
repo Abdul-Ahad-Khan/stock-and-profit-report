@@ -1,0 +1,14 @@
+{
+  "sellerCode": "SAMPLE-SELLER",
+  "inputFolder": "sample-data",
+  "outputFile": "output/seller-report.xlsx",
+  "reportDate": "2027-01-10",
+  "daysOfOrders": 90,
+  "salesDays": 28,
+  "minimumDaysOnSale": 14,
+  "safetyDays": 7,
+  "daysToCover": 30,
+  "orderSoonDays": 14,
+  "tooMuchStockDays": 180,
+  "connectionString": "Server=(localdb)\\MSSQLLocalDB;Database=SellerReport;Integrated Security=true;TrustServerCertificate=true"
+}
