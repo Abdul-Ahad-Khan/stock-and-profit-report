@@ -1,0 +1,43 @@
+# Runs the tests, then the whole report against SQL Server LocalDB on a Windows machine.
+name: check
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run the nine tests
+        run: dotnet test
+
+      - name: Make the sample files again and see that nothing changed
+        run: |
+          dotnet run --project src/SellerReport -- sample
+          git diff --exit-code -- sample-data
+
+      - name: Make the Excel file from an empty database
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          dotnet run --project src/SellerReport
+
+      - name: Load twice and compare SQL with the files
+        run: dotnet run --project src/SellerReport -- check
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seller-report
+          path: output/seller-report.xlsx
